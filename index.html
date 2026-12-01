@@ -1,1 +1,100 @@
-
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAINEL ZÉ - TOP 10</title>
+<style>
+*{box-sizing:border-box}body{background:#000;color:#fff;font-family:Arial,sans-serif;margin:0;padding:10px}
+h1{text-align:center;color:#00ff88;font-size:22px;margin:5px}
+.sub{text-align:center;color:#aaa;font-size:12px}
+.top{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.top div{background:#111;border:1px solid #333;padding:8px 10px;border-radius:10px;text-align:center;min-width:90px}
+.top b{font-size:16px;color:#00ff88}
+.card{background:#111;border:2px solid #333;border-radius:14px;padding:12px;margin:10px 0}
+.card.top1{border-color:#00ff88}
+.head{display:flex;justify-content:space-between;align-items:center}
+.head b{font-size:20px}
+.score{font-size:22px;font-weight:bold}
+.verde{color:#00ff88}.vermelho{color:#ff4444}.amarelo{color:#ffcc00}
+.linha{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #222;font-size:14px}
+.btn{width:100%;padding:12px;background:#00ff88;border:0;border-radius:10px;font-weight:bold;font-size:16px;margin-top:10px}
+button{padding:8px 14px;border-radius:8px;border:0;background:#222;color:#fff}
+</style>
+</head>
+<body>
+<h1>💰 PAINEL ZÉ - TOP 10 DO MOMENTO</h1>
+<div class="sub" id="hora">Carregando...</div>
+<div class="top">
+<div>Capital<br><b id="cap">R$ 1.000</b></div>
+<div>Risco / Trade<br><b id="risco">R$ 20</b></div>
+<div>Top 10<br><b>15m - BRL</b></div>
+</div>
+<div style="text-align:center"><button onclick="carregar()">🔄 ATUALIZAR AGORA</button> <span id="status"></span></div>
+<div id="lista"></div>
+<script>
+let CAPITAL=1000;
+async function carregar(){
+document.getElementById('status').innerText=' buscando...';
+try{
+let t=await fetch('https://api.binance.com/api/v3/ticker/24hr').then(r=>r.json());
+let brl=t.filter(x=>x.symbol.endsWith('BRL') && !x.symbol.includes('BUSD') && !x.symbol.includes('USDC'));
+brl=brl.map(x=>{
+let vol=parseFloat(x.quoteVolume);
+let vari=Math.abs(parseFloat(x.priceChangePercent));
+let scoreVol=Math.min(vol/5000000,2);
+return {...x,vol, vari, rank: vol*0.000001 + vari};
+});
+brl.sort((a,b)=>b.rank-a.rank);
+let top10=brl.slice(0,10);
+let html='';
+for(let c of top10){
+let sym=c.symbol;
+let preco=parseFloat(c.lastPrice);
+let kl=await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=15m&limit=50`).then(r=>r.json());
+let fech=kl.map(k=>parseFloat(k[4]));
+let vols=kl.map(k=>parseFloat(k[5]));
+// CORREÇÃO BUG VOLUME: usa vela FECHADA (penúltima), não a atual!
+let volAtual=vols[vols.length-2];
+let volMedia=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+let volX=volAtual/volMedia;
+let ema9=fech.slice(-9).reduce((a,b)=>a+b,0)/9;
+let ema21=fech.slice(-21).reduce((a,b)=>a+b,0)/21;
+let alta=fech[fech.length-1]>ema9 && ema9>ema21;
+let score=50;
+if(alta) score+=20;
+if(volX>=1.2) score+=20; else if(volX>=1.0) score+=10;
+if(c.vari>=2) score+=10;
+let entrada=preco;
+let stop=entrada*0.995;
+let metade=entrada*1.005;
+let alvo=entrada*1.01;
+let perda=(entrada-stop)/entrada*CAPITAL*0.02/0.005; // proporcional
+let perdaReal=CAPITAL*0.02;
+let lucroMetade=(metade-entrada)/entrada*CAPITAL;
+let lucroTotal=(alvo-entrada)/entrada*CAPITAL;
+let cor=score>=80?'verde':score>=60?'amarelo':'vermelho';
+let sinal=score>=80 && volX>=1.2 ? '✅ ENTRADA LIBERADA' : score>=60 ? '⏳ AGUARDAR' : '❌ NÃO ENTRAR';
+html+=`<div class="card ${score>=80?'top1':''}">
+<div class="head"><b>${sym.replace('BRL','')}/BRL</b><span class="score ${cor}">${score}</span></div>
+<div class="linha"><span>Preço</span><b>R$ ${preco.toLocaleString('pt-BR',{minimumFractionDigits:2})}</b></div>
+<div class="linha"><span>Volume (vela fechada)</span><b>${volX.toFixed(2)}x ${volX>=1.2?'✅':'❌'}</b></div>
+<div class="linha"><span>Volatilidade 24h</span><b>${c.vari.toFixed(2)}%</b></div>
+<div class="linha"><span>Tendência</span><b>${alta?'📈 Alta':'📉 Baixa / Lado'}</b></div>
+<div class="linha"><span>ENTRADA</span><b class="verde">R$ ${entrada.toLocaleString('pt-BR',{minimumFractionDigits:2})}</b></div>
+<div class="linha"><span>STOP (-0.5%)</span><b class="vermelho">R$ ${stop.toLocaleString('pt-BR',{minimumFractionDigits:2})} (-R$ ${perdaReal.toFixed(0)})</b></div>
+<div class="linha"><span>VENDE METADE (+0.5%)</span><b class="amarelo">R$ ${metade.toLocaleString('pt-BR',{minimumFractionDigits:2})} (+R$ ${lucroMetade.toFixed(0)})</b></div>
+<div class="linha"><span>ALVO FINAL (+1%)</span><b class="verde">R$ ${alvo.toLocaleString('pt-BR',{minimumFractionDigits:2})} (+R$ ${lucroTotal.toFixed(0)})</b></div>
+<div style="text-align:center;margin-top:8px;font-weight:bold" class="${cor}">${sinal}</div>
+</div>`;
+}
+document.getElementById('lista').innerHTML=html;
+document.getElementById('hora').innerText='Atualizado: '+new Date().toLocaleTimeString('pt-BR')+' | Volume corrigido: usa vela FECHADA';
+document.getElementById('status').innerText=' ✅ pronto';
+}catch(e){document.getElementById('status').innerText=' Erro: '+e.message}
+}
+carregar();
+setInterval(carregar,60000);
+</script>
+</body>
+</html>
