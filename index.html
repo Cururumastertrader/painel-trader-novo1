@@ -111,28 +111,18 @@
       margin-bottom: 12px;
     }
 
-    .tag-btn, .refresh-btn, .filter-btn {
+    .refresh-btn, .filter-btn, .fee-btn {
       background: var(--pill-bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
       padding: 7px 12px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .tag-btn .accent {
-      color: var(--green);
-    }
-
-    .refresh-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .filter-btn.active {
+    .filter-btn.active, .fee-btn.active {
       border-color: var(--green);
       color: var(--green);
     }
@@ -251,7 +241,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .m-label {
@@ -325,7 +315,7 @@
         <span class="live-dot" id="liveDot"></span>
         <h1 class="brand-title">PAINEL ZÉ - TOP 10 DO MOMENTO</h1>
       </div>
-      <p class="brand-sub" id="metaSub">Top 10 maior volume para trade • Binance • 15m • Tudo em R$</p>
+      <p class="brand-sub" id="metaSub">Auto-atualiza a cada 30s • Binance • 15m • Lucro líquido em R$</p>
     </header>
 
     <section class="info-pills">
@@ -340,7 +330,8 @@
     </section>
 
     <section class="actions-row">
-      <button class="refresh-btn" id="refreshBtn" type="button">↻ ATUALIZAR AGORA</button>
+      <button class="refresh-btn" id="refreshBtn" type="button">↻ ATUALIZAR (<span id="countdown">30</span>s)</button>
+      <button class="fee-btn" id="bnbFeeBtn" type="button">Taxa: 0,10% (BNB OFF)</button>
       <div class="trade-stepper">
         <span>Trades:</span>
         <button class="step-btn" id="minusTrade" type="button">-</button>
@@ -353,13 +344,13 @@
     </section>
 
     <div class="status-banner" id="statusBanner">
-      ✓ LIBERADO | Hora Brasil --:-- | BTC 24h --% | Top 10 Volume | Max 2 trades
+      ✓ LIBERADO | Hora Brasil --:-- | BTC 24h --% | Top 10 Estabelecidos | Max 2 trades
     </div>
 
     <main class="cards-list" id="cardsList"></main>
 
     <p class="footer-note">
-      Valores convertidos para R$ via cotação USDT/BRL da Binance quando o par é cotado em USDT. Painel informativo/simulação, sem execução automática.
+      Cálculo líquido considera taxa de entrada + saída na Binance Spot (0,10% padrão ou 0,075% com BNB ativo). Painel informativo/simulação, sem execução automática.
     </p>
   </div>
 
@@ -370,23 +361,39 @@
       maxTrades: 2,
       minScore: 85,
       stopPct: -0.005,
-      halfTargetPct: 0.005,
-      finalTargetPct: 0.01,
-      halfGainBrl: 5,
-      finalGainBrl: 10
+      halfTargetPct: 0.0075,
+      finalTargetPct: 0.015,
+      standardFeeRate: 0.001, // 0.10% entrada e 0.10% saída
+      bnbDiscountFeeRate: 0.00075, // 0.075% com 25% de desconto em BNB
+      autoRefreshSec: 30
     };
 
-    const EXCLUDED_BASES = new Set([
-      "USDT", "USDC", "FDUSD", "BUSD", "TUSD", "USDP", "DAI", "EUR", "GBP", "BRL", "AEUR", "EURI"
-    ]);
+    const CORE_10_BASES = [
+      "BTC",
+      "ETH",
+      "SOL",
+      "XRP",
+      "BNB",
+      "ADA",
+      "LTC",
+      "LINK",
+      "DOT",
+      "AVAX"
+    ];
 
     let state = {
       tradesUsed: 0,
       filter: "ALL",
+      useBnbFee: false,
       btc24h: 0,
       usdtBrlRate: 5.59,
-      assets: []
+      assets: [],
+      secondsLeft: CONFIG.autoRefreshSec
     };
+
+    function getFeeRate() {
+      return state.useBnbFee ? CONFIG.bnbDiscountFeeRate : CONFIG.standardFeeRate;
+    }
 
     function formatBRL(value) {
       if (!Number.isFinite(value)) return "R$ 0,00";
@@ -416,6 +423,21 @@
       });
     }
 
+    function calcNetTradeValues(grossPct) {
+      // Para um stop de 0,50%, o tamanho de posição necessário para arriscar R$ 20,00 é:
+      // risco / (|stopPct| + taxaEntrada + taxaSaida)
+      const fee = getFeeRate();
+      const totalRoundTripFeePct = fee * 2;
+      const lossPerUnitPct = Math.abs(CONFIG.stopPct) + totalRoundTripFeePct;
+      const positionBrl = CONFIG.riskPerTrade / lossPerUnitPct;
+
+      // Lucro líquido percentual e em R$ descontando entrada + saída
+      const netPct = grossPct - totalRoundTripFeePct;
+      const netBrl = positionBrl * netPct;
+
+      return { netPct, netBrl };
+    }
+
     function updateBanner() {
       const banner = document.getElementById("statusBanner");
       const dot = document.getElementById("liveDot");
@@ -430,13 +452,13 @@
         dot.style.boxShadow = "0 0 10px var(--red)";
       } else {
         banner.className = "status-banner";
-        banner.textContent = `✓ LIBERADO | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}% | Top 10 Volume | ${state.tradesUsed}/${CONFIG.maxTrades} trades`;
+        banner.textContent = `✓ LIBERADO | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}% | ${state.tradesUsed}/${CONFIG.maxTrades} trades`;
         dot.style.background = "var(--green)";
         dot.style.boxShadow = "0 0 10px var(--green)";
       }
     }
 
-    function selectTop10Tickers(tickers) {
+    function buildCore10FromTickers(tickers) {
       const bySymbol = new Map(tickers.map((t) => [t.symbol, t]));
 
       const usdtBrlTicker = bySymbol.get("USDTBRL");
@@ -448,59 +470,42 @@
         state.btc24h = parseFloat(btcTicker.priceChangePercent) || 0;
       }
 
-      // Pares BRL diretos de maior volume (excluindo pares estáveis)
-      const brlCandidates = tickers
-        .filter((t) => t.symbol.endsWith("BRL") && !t.symbol.startsWith("USDT"))
-        .map((t) => {
-          const base = t.symbol.slice(0, -3);
-          const lastPriceBrl = parseFloat(t.lastPrice);
-          const quoteVolBrl = parseFloat(t.quoteVolume);
+      return CORE_10_BASES.map((base) => {
+        const brlTicker = bySymbol.get(`${base}BRL`);
+        const usdtTicker = bySymbol.get(`${base}USDT`);
+
+        if (brlTicker && parseFloat(brlTicker.lastPrice) > 0) {
           return {
             symbol: `${base}/BRL`,
-            binanceSymbol: t.symbol,
-            quoteVolBrl,
-            priceBrl: lastPriceBrl,
-            highBrl: parseFloat(t.highPrice),
-            lowBrl: parseFloat(t.lowPrice),
-            change24h: parseFloat(t.priceChangePercent) || 0,
-            sourceType: "BRL direto"
+            binanceSymbol: brlTicker.symbol,
+            quoteVolBrl: parseFloat(brlTicker.quoteVolume) || 0,
+            priceBrl: parseFloat(brlTicker.lastPrice) || 0,
+            highBrl: parseFloat(brlTicker.highPrice) || 0,
+            lowBrl: parseFloat(brlTicker.lowPrice) || 0,
+            change24h: parseFloat(brlTicker.priceChangePercent) || 0,
+            sourceType: "Par BRL direto"
           };
-        })
-        .filter((item) => !EXCLUDED_BASES.has(item.symbol.split("/")[0]) && item.priceBrl > 0 && item.quoteVolBrl > 0)
-        .sort((a, b) => b.quoteVolBrl - a.quoteVolBrl);
+        }
 
-      const usedBases = new Set(brlCandidates.map((x) => x.symbol.split("/")[0]));
+        const priceUsdt = usdtTicker ? parseFloat(usdtTicker.lastPrice) : 0;
+        const quoteVolUsdt = usdtTicker ? parseFloat(usdtTicker.quoteVolume) : 0;
 
-      // Completa o Top 10 com pares USDT de maior volume convertidos para R$
-      const usdtCandidates = tickers
-        .filter((t) => t.symbol.endsWith("USDT"))
-        .map((t) => {
-          const base = t.symbol.slice(0, -4);
-          const priceUsdt = parseFloat(t.lastPrice);
-          const quoteVolUsdt = parseFloat(t.quoteVolume);
-          return {
-            symbol: `${base}/BRL`,
-            binanceSymbol: t.symbol,
-            quoteVolBrl: quoteVolUsdt * state.usdtBrlRate,
-            priceBrl: priceUsdt * state.usdtBrlRate,
-            highBrl: parseFloat(t.highPrice) * state.usdtBrlRate,
-            lowBrl: parseFloat(t.lowPrice) * state.usdtBrlRate,
-            change24h: parseFloat(t.priceChangePercent) || 0,
-            sourceType: "Convertido via USDT/BRL"
-          };
-        })
-        .filter((item) => !EXCLUDED_BASES.has(item.symbol.split("/")[0]) && !usedBases.has(item.symbol.split("/")[0]) && item.priceBrl > 0 && item.quoteVolBrl > 0)
-        .sort((a, b) => b.quoteVolBrl - a.quoteVolBrl);
-
-      const merged = [...brlCandidates.slice(0, 3), ...usdtCandidates]
-        .sort((a, b) => b.quoteVolBrl - a.quoteVolBrl)
-        .slice(0, 10);
-
-      return merged;
+        return {
+          symbol: `${base}/BRL`,
+          binanceSymbol: usdtTicker ? usdtTicker.symbol : `${base}USDT`,
+          quoteVolBrl: quoteVolUsdt * state.usdtBrlRate,
+          priceBrl: priceUsdt * state.usdtBrlRate,
+          highBrl: (parseFloat(usdtTicker?.highPrice) || 0) * state.usdtBrlRate,
+          lowBrl: (parseFloat(usdtTicker?.lowPrice) || 0) * state.usdtBrlRate,
+          change24h: parseFloat(usdtTicker?.priceChangePercent) || 0,
+          sourceType: "Convertido via USDT/BRL"
+        };
+      });
     }
 
     async function enrichWithClosedCandle(item) {
       let volumeRatio = 1.0;
+      let closedCandleGreen = false;
       let closedCandleChangePct = item.change24h;
 
       try {
@@ -510,13 +515,13 @@
         if (res.ok) {
           const klines = await res.json();
           if (Array.isArray(klines) && klines.length >= 3) {
-            // Índice length - 2 é a última vela fechada (length - 1 ainda está aberta)
             const closed = klines[klines.length - 2];
             const closedVol = parseFloat(closed[5]);
             const openPrice = parseFloat(closed[1]);
             const closePrice = parseFloat(closed[4]);
             if (openPrice > 0) {
               closedCandleChangePct = ((closePrice - openPrice) / openPrice) * 100;
+              closedCandleGreen = closePrice > openPrice;
             }
 
             const prevVols = klines.slice(0, -2).map((k) => parseFloat(k[5]));
@@ -526,40 +531,38 @@
             }
           }
         }
-      } catch (_) {
-        // Mantém estimativa padrão em caso de falha pontual
-      }
+      } catch (_) {}
 
       const vol24hPct =
         item.lowBrl > 0 ? ((item.highBrl - item.lowBrl) / item.lowBrl) * 100 : Math.abs(item.change24h);
 
       let trend = "Baixa / Lado";
-      if (item.change24h >= 0.8 && closedCandleChangePct >= 0) {
+      if (item.change24h >= 0.8 && closedCandleGreen) {
         trend = "Alta";
-      } else if (item.change24h > 0) {
+      } else if (item.change24h > 0 && closedCandleGreen) {
         trend = "Alta / Lado";
       }
 
       const rawScore =
-        Math.min(55, volumeRatio * 28) +
-        (item.change24h > 0 ? 18 : 0) +
-        (closedCandleChangePct >= 0 ? 14 : -6) +
-        (vol24hPct >= 0.8 ? 8 : 0);
+        Math.min(50, volumeRatio * 26) +
+        (item.change24h > 0 ? 16 : 0) +
+        (closedCandleGreen ? 18 : -8) +
+        (vol24hPct >= 1.0 ? 10 : 0);
 
       const score = Math.max(15, Math.min(98, Math.round(rawScore)));
 
       let status = "WAIT";
-      let note = `15m em observação - Exige ${CONFIG.minScore}+`;
+      let note = `15m em observação - Exige ${CONFIG.minScore}+ e vela verde`;
 
       if (state.tradesUsed >= CONFIG.maxTrades) {
         status = "STOP";
         note = "Limite diário de trades atingido";
-      } else if (score >= CONFIG.minScore && volumeRatio >= 1.5 && trend.startsWith("Alta")) {
+      } else if (score >= CONFIG.minScore && volumeRatio >= 1.5 && closedCandleGreen && trend.startsWith("Alta")) {
         status = "GO";
-        note = "Volume forte e tendência alinhada";
-      } else if (volumeRatio < 1.0 || item.change24h < -1.5) {
+        note = "Volume forte, vela 15m verde e tendência de alta";
+      } else if (volumeRatio < 1.0 || item.change24h < -1.2) {
         status = "STOP";
-        note = volumeRatio < 1.0 ? "Volume fraco" : "Pressão vendedora";
+        note = volumeRatio < 1.0 ? "Volume fraco na vela fechada" : "Pressão vendedora";
       }
 
       return {
@@ -592,6 +595,9 @@
           const halfPrice = a.priceBrl * (1 + CONFIG.halfTargetPct);
           const finalPrice = a.priceBrl * (1 + CONFIG.finalTargetPct);
           const volOk = a.volumeRatio >= 1.5;
+
+          const halfNet = calcNetTradeValues(CONFIG.halfTargetPct);
+          const finalNet = calcNetTradeValues(CONFIG.finalTargetPct);
 
           const cardClass = a.status === "GO" ? "go" : a.status === "WAIT" ? "wait" : "stop";
           const badgeLabel = a.status === "GO" ? "LIBERADO" : a.status === "WAIT" ? "AGUARDAR" : "NÃO ENTRAR";
@@ -635,12 +641,12 @@
                   <span class="m-val c-red">${formatBRL(stopPrice)} (-${formatBRL(CONFIG.riskPerTrade)})</span>
                 </div>
                 <div class="m-row">
-                  <span class="m-label strong-lbl">VENDE METADE (+0.5%)</span>
-                  <span class="m-val c-blue">${formatBRL(halfPrice)} (+${formatBRL(CONFIG.halfGainBrl)})</span>
+                  <span class="m-label strong-lbl">PARCIAL (+${formatDec(CONFIG.halfTargetPct * 100)}%)</span>
+                  <span class="m-val c-blue">${formatBRL(halfPrice)} (Líq +${formatBRL(halfNet.netBrl)})</span>
                 </div>
                 <div class="m-row">
-                  <span class="m-label strong-lbl">ALVO FINAL (+1%)</span>
-                  <span class="m-val c-green">${formatBRL(finalPrice)} (+${formatBRL(CONFIG.finalGainBrl)})</span>
+                  <span class="m-label strong-lbl">ALVO FINAL (+${formatDec(CONFIG.finalTargetPct * 100)}%)</span>
+                  <span class="m-val c-green">${formatBRL(finalPrice)} (Líq +${formatBRL(finalNet.netBrl)})</span>
                 </div>
               </div>
 
@@ -656,24 +662,24 @@
 
     async function loadPanel() {
       const btn = document.getElementById("refreshBtn");
-      btn.textContent = "↻ ATUALIZANDO...";
+      state.secondsLeft = CONFIG.autoRefreshSec;
+      document.getElementById("countdown").textContent = String(state.secondsLeft);
 
       try {
         const res = await fetch("https://api.binance.com/api/v3/ticker/24hr");
         if (!res.ok) throw new Error("Falha ao buscar dados da Binance");
         const tickers = await res.json();
 
-        const top10Raw = selectTop10Tickers(tickers);
-        const enriched = await Promise.all(top10Raw.map(enrichWithClosedCandle));
+        const core10 = buildCore10FromTickers(tickers);
+        const enriched = await Promise.all(core10.map(enrichWithClosedCandle));
 
         state.assets = enriched;
         document.getElementById("metaSub").textContent =
-          `Top 10 maior volume para trade • Binance • 15m • USDT/BRL ${formatBRL(state.usdtBrlRate)}`;
+          `Auto 30s • Binance • 15m • USDT/BRL ${formatBRL(state.usdtBrlRate)}`;
       } catch (err) {
         document.getElementById("metaSub").textContent =
-          "Não foi possível carregar os dados da Binance agora. Toque em Atualizar.";
+          "Falha temporária na API da Binance. Tentará novamente em 30s.";
       } finally {
-        btn.textContent = "↻ ATUALIZAR AGORA";
         updateBanner();
         renderCards();
       }
@@ -683,6 +689,18 @@
     document.getElementById("riskVal").textContent = formatBRL(CONFIG.riskPerTrade);
 
     document.getElementById("refreshBtn").addEventListener("click", loadPanel);
+
+    document.getElementById("bnbFeeBtn").addEventListener("click", (e) => {
+      state.useBnbFee = !state.useBnbFee;
+      if (state.useBnbFee) {
+        e.currentTarget.textContent = "Taxa: 0,075% (BNB ON)";
+        e.currentTarget.classList.add("active");
+      } else {
+        e.currentTarget.textContent = "Taxa: 0,10% (BNB OFF)";
+        e.currentTarget.classList.remove("active");
+      }
+      renderCards();
+    });
 
     document.getElementById("plusTrade").addEventListener("click", () => {
       if (state.tradesUsed < CONFIG.maxTrades) {
@@ -708,6 +726,15 @@
         renderCards();
       });
     });
+
+    setInterval(() => {
+      state.secondsLeft -= 1;
+      if (state.secondsLeft <= 0) {
+        loadPanel();
+      } else {
+        document.getElementById("countdown").textContent = String(state.secondsLeft);
+      }
+    }, 1000);
 
     loadPanel();
   </script>
