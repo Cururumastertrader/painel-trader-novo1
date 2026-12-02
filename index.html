@@ -16,8 +16,10 @@
       --green-soft: rgba(25, 195, 125, 0.14);
       --green-border: rgba(25, 195, 125, 0.55);
       --yellow: #f5b400;
+      --yellow-soft: rgba(245, 180, 0, 0.12);
       --yellow-border: rgba(245, 180, 0, 0.65);
       --red: #e53935;
+      --red-soft: rgba(229, 57, 53, 0.14);
       --red-border: rgba(229, 57, 53, 0.65);
       --blue: #3ea6ff;
       --purple: #b388ff;
@@ -33,12 +35,12 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 16px 14px 32px;
+      padding: 16px 14px 36px;
       line-height: 1.35;
     }
 
     .wrap {
-      max-width: 480px;
+      max-width: 490px;
       margin: 0 auto;
     }
 
@@ -63,71 +65,102 @@
     }
 
     .brand-title {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       letter-spacing: 0.4px;
       text-transform: uppercase;
     }
 
     .brand-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
-    .info-pills {
+    .edit-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .pill {
+    .edit-box {
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.82rem;
+      border-radius: 14px;
+      padding: 8px 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
+      flex-direction: column;
+      gap: 4px;
     }
 
-    .pill span {
+    .edit-box label {
+      font-size: 0.7rem;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
 
-    .pill strong {
+    .edit-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .edit-input-wrap span {
       color: var(--green);
       font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .edit-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 5px 8px;
       font-variant-numeric: tabular-nums;
+    }
+
+    .edit-input:focus {
+      outline: none;
+      border-color: var(--green);
     }
 
     .actions-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
-    .refresh-btn, .filter-btn, .fee-btn, .sort-btn {
+    .action-btn, .filter-btn {
       background: var(--pill-bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.76rem;
+      padding: 7px 11px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .filter-btn.active, .fee-btn.active, .sort-btn.active {
+    .action-btn.active, .filter-btn.active {
       border-color: var(--green);
       color: var(--green);
     }
 
-    .trade-stepper {
+    .stepper-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stepper {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -135,7 +168,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     .step-btn {
@@ -156,28 +189,45 @@
       border-radius: 12px;
       padding: 10px 12px;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .status-banner.blocked {
-      background: rgba(229, 57, 53, 0.14);
+      background: var(--red-soft);
       border-color: var(--red-border);
       color: #ff9e9c;
+    }
+
+    .go-alert-banner {
+      display: none;
+      background: rgba(25, 195, 125, 0.2);
+      border: 1.5px solid var(--green);
+      color: #c8ffe4;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .go-alert-banner.show {
+      display: block;
     }
 
     .cards-list {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
 
     .asset-card {
       background: var(--card-bg);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 15px 14px;
+      padding: 14px;
     }
 
     .asset-card.wait {
@@ -186,6 +236,7 @@
 
     .asset-card.go {
       border-color: var(--green-border);
+      box-shadow: 0 0 0 1px rgba(25, 195, 125, 0.16);
     }
 
     .asset-card.stop {
@@ -201,13 +252,13 @@
     }
 
     .symbol-name {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 800;
       letter-spacing: 0.3px;
     }
 
     .symbol-sub {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--muted);
       margin-top: 2px;
     }
@@ -224,7 +275,7 @@
     }
 
     .score-num {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
@@ -232,8 +283,8 @@
     .metric-rows {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .m-row {
@@ -241,7 +292,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .m-label {
@@ -260,6 +311,10 @@
       white-space: nowrap;
     }
 
+    .compact-hidden {
+      display: none;
+    }
+
     .c-green { color: var(--green); }
     .c-red { color: var(--red); }
     .c-blue { color: var(--blue); }
@@ -275,7 +330,7 @@
     .state-badge {
       padding: 5px 10px;
       border-radius: 6px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       text-transform: uppercase;
     }
@@ -296,7 +351,7 @@
     }
 
     .bottom-note {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: #d6dfd9;
     }
 
@@ -315,38 +370,61 @@
         <span class="live-dot" id="liveDot"></span>
         <h1 class="brand-title">PAINEL ZÉ - TOP 10 DO MOMENTO</h1>
       </div>
-      <p class="brand-sub" id="metaSub">Auto-atualiza a cada 30s • Binance • 15m + 1h • Lucro líquido em R$</p>
+      <p class="brand-sub" id="metaSub">Auto 30s • Binance • 15m + 1h • Aguardando dados...</p>
     </header>
 
-    <section class="info-pills">
-      <div class="pill">
-        <span>Capital</span>
-        <strong id="capitalVal">R$ 1.000,00</strong>
+    <section class="edit-grid">
+      <div class="edit-box">
+        <label for="capitalInput">Banca / Capital (R$)</label>
+        <div class="edit-input-wrap">
+          <span>R$</span>
+          <input class="edit-input" id="capitalInput" type="number" min="10" step="10" />
+        </div>
       </div>
-      <div class="pill">
-        <span>Risco / Trade</span>
-        <strong id="riskVal">R$ 20,00</strong>
+      <div class="edit-box">
+        <label for="riskInput">Risco / Trade (R$)</label>
+        <div class="edit-input-wrap">
+          <span>R$</span>
+          <input class="edit-input" id="riskInput" type="number" min="1" step="1" />
+        </div>
       </div>
     </section>
 
-    <section class="actions-row">
-      <button class="refresh-btn" id="refreshBtn" type="button">↻ ATUALIZAR (<span id="countdown">30</span>s)</button>
-      <button class="fee-btn" id="bnbFeeBtn" type="button">Taxa: 0,10% (BNB OFF)</button>
-      <button class="sort-btn active" id="sortBtn" type="button">Ordem: Score</button>
-      <div class="trade-stepper">
+    <section class="stepper-group">
+      <div class="stepper">
         <span>Trades:</span>
         <button class="step-btn" id="minusTrade" type="button">-</button>
         <strong id="tradeCounter">0/2</strong>
         <button class="step-btn" id="plusTrade" type="button">+</button>
       </div>
+      <div class="stepper">
+        <span>Stops no dia:</span>
+        <button class="step-btn" id="minusStop" type="button">-</button>
+        <strong id="stopCounter">0/2</strong>
+        <button class="step-btn" id="plusStop" type="button">+</button>
+      </div>
+    </section>
+
+    <section class="actions-row">
+      <button class="action-btn" id="refreshBtn" type="button">↻ ATUALIZAR (<span id="countdown">30</span>s)</button>
+      <button class="action-btn" id="bnbFeeBtn" type="button">Taxa: 0,10%</button>
+      <button class="action-btn active" id="sortBtn" type="button">Ordem: Score</button>
+      <button class="action-btn" id="compactBtn" type="button">Visão: Completa</button>
+      <button class="action-btn" id="soundBtn" type="button">Som: OFF</button>
+    </section>
+
+    <section class="actions-row">
       <button class="filter-btn active" data-filter="ALL" type="button">Top 10</button>
       <button class="filter-btn" data-filter="ACTIVE" type="button">Liberados / Aguardar</button>
+      <button class="filter-btn" data-filter="GO" type="button">Só Liberados</button>
       <button class="filter-btn" data-filter="STOP" type="button">Não entrar</button>
     </section>
 
     <div class="status-banner" id="statusBanner">
-      ✓ LIBERADO | Hora Brasil --:-- | BTC 24h --% | Top 10 Estabelecidos | Max 2 trades
+      ✓ LIBERADO | Hora Brasil --:-- | BTC 24h --% | 0/2 trades | 0/2 stops
     </div>
+
+    <div class="go-alert-banner" id="goAlertBanner"></div>
 
     <main class="cards-list" id="cardsList"></main>
 
@@ -356,12 +434,13 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "painel_ze_state_v1";
+    const STORAGE_KEY = "painel_ze_state_v2";
 
     const CONFIG = {
-      capital: 1000,
-      riskPerTrade: 20,
+      defaultCapital: 2000,
+      defaultRiskPerTrade: 20,
       maxTrades: 2,
+      maxStopsPerDay: 2,
       minScore: 85,
       stopPct: -0.005,
       halfTargetPct: 0.0075,
@@ -384,7 +463,7 @@
       "AVAX"
     ];
 
-    function loadSavedPrefs() {
+    function loadSavedState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return {};
@@ -394,30 +473,43 @@
       }
     }
 
-    function savePrefs() {
+    function saveState() {
       try {
         localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
+            capital: state.capital,
+            riskPerTrade: state.riskPerTrade,
             tradesUsed: state.tradesUsed,
+            stopsUsed: state.stopsUsed,
             useBnbFee: state.useBnbFee,
-            sortByScore: state.sortByScore
+            sortByScore: state.sortByScore,
+            compactView: state.compactView,
+            soundEnabled: state.soundEnabled
           })
         );
       } catch (_) {}
     }
 
-    const saved = loadSavedPrefs();
+    const saved = loadSavedState();
 
     let state = {
+      capital: Number.isFinite(Number(saved.capital)) && Number(saved.capital) > 0 ? Number(saved.capital) : CONFIG.defaultCapital,
+      riskPerTrade: Number.isFinite(Number(saved.riskPerTrade)) && Number(saved.riskPerTrade) > 0 ? Number(saved.riskPerTrade) : CONFIG.defaultRiskPerTrade,
       tradesUsed: Number.isInteger(saved.tradesUsed) ? Math.min(CONFIG.maxTrades, Math.max(0, saved.tradesUsed)) : 0,
+      stopsUsed: Number.isInteger(saved.stopsUsed) ? Math.min(CONFIG.maxStopsPerDay, Math.max(0, saved.stopsUsed)) : 0,
       filter: "ALL",
       useBnbFee: Boolean(saved.useBnbFee),
       sortByScore: saved.sortByScore !== undefined ? Boolean(saved.sortByScore) : true,
+      compactView: Boolean(saved.compactView),
+      soundEnabled: Boolean(saved.soundEnabled),
       btc24h: 0,
+      btcDropping: false,
       usdtBrlRate: 5.59,
+      lastValidTime: "--:--:--",
       assets: [],
-      secondsLeft: CONFIG.autoRefreshSec
+      secondsLeft: CONFIG.autoRefreshSec,
+      lastGoSymbolsKey: ""
     };
 
     function getFeeRate() {
@@ -444,51 +536,103 @@
       });
     }
 
-    function getBrazilTime() {
+    function getBrazilTime(withSeconds = false) {
       return new Date().toLocaleTimeString("pt-BR", {
         timeZone: "America/Sao_Paulo",
         hour: "2-digit",
-        minute: "2-digit"
+        minute: "2-digit",
+        ...(withSeconds ? { second: "2-digit" } : {})
       });
     }
 
+    function playGoBeep() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(784, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (_) {}
+    }
+
     function calcSplitNetTradeValues() {
-      // Posição dimensionada para que o stop (-0,50% + taxas de ida e volta) equivalha ao risco configurado
       const fee = getFeeRate();
       const roundTripFeePct = fee * 2;
       const lossPerUnitPct = Math.abs(CONFIG.stopPct) + roundTripFeePct;
-      const positionBrl = CONFIG.riskPerTrade / lossPerUnitPct;
 
-      // Venda de metade (50%) no 1º alvo e metade (50%) no alvo final, descontando taxas em ambas as saídas
+      const rawPositionBrl = state.riskPerTrade / lossPerUnitPct;
+      const positionBrl = Math.min(state.capital, rawPositionBrl);
+
       const halfPosition = positionBrl * 0.5;
       const netLeg1Brl = halfPosition * (CONFIG.halfTargetPct - roundTripFeePct);
       const netLeg2Brl = halfPosition * (CONFIG.finalTargetPct - roundTripFeePct);
       const netTotalBrl = netLeg1Brl + netLeg2Brl;
+      const actualStopLossBrl = positionBrl * lossPerUnitPct;
 
       return {
+        positionBrl,
+        actualStopLossBrl,
         netLeg1Brl,
         netLeg2Brl,
         netTotalBrl
       };
     }
 
+    function isDayBlocked() {
+      return state.tradesUsed >= CONFIG.maxTrades || state.stopsUsed >= CONFIG.maxStopsPerDay;
+    }
+
     function updateBanner() {
       const banner = document.getElementById("statusBanner");
       const dot = document.getElementById("liveDot");
-      const hrBr = getBrazilTime();
+      const hrBr = getBrazilTime(false);
       const sign = state.btc24h >= 0 ? "+" : "";
-      const limitReached = state.tradesUsed >= CONFIG.maxTrades;
 
-      if (limitReached) {
+      if (state.stopsUsed >= CONFIG.maxStopsPerDay) {
         banner.className = "status-banner blocked";
-        banner.textContent = `✕ LIMITE ATINGIDO (${state.tradesUsed}/${CONFIG.maxTrades}) | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}%`;
+        banner.textContent = `✕ PAUSA POR STOPS (${state.stopsUsed}/${CONFIG.maxStopsPerDay}) | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}%`;
+        dot.style.background = "var(--red)";
+        dot.style.boxShadow = "0 0 10px var(--red)";
+      } else if (state.tradesUsed >= CONFIG.maxTrades) {
+        banner.className = "status-banner blocked";
+        banner.textContent = `✕ LIMITE DE TRADES (${state.tradesUsed}/${CONFIG.maxTrades}) | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}%`;
         dot.style.background = "var(--red)";
         dot.style.boxShadow = "0 0 10px var(--red)";
       } else {
         banner.className = "status-banner";
-        banner.textContent = `✓ LIBERADO | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}% | ${state.tradesUsed}/${CONFIG.maxTrades} trades`;
+        banner.textContent = `✓ LIBERADO | Hora Brasil ${hrBr} | BTC 24h ${sign}${formatDec(state.btc24h)}% | ${state.tradesUsed}/${CONFIG.maxTrades} trades | ${state.stopsUsed}/${CONFIG.maxStopsPerDay} stops`;
         dot.style.background = "var(--green)";
         dot.style.boxShadow = "0 0 10px var(--green)";
+      }
+    }
+
+    function updateGoAlert() {
+      const alertBox = document.getElementById("goAlertBanner");
+      const goAssets = state.assets.filter((a) => a.status === "GO");
+
+      if (!goAssets.length || isDayBlocked()) {
+        alertBox.className = "go-alert-banner";
+        alertBox.textContent = "";
+        state.lastGoSymbolsKey = "";
+        return;
+      }
+
+      const names = goAssets.map((a) => `${a.symbol} (${a.score})`).join(" • ");
+      const key = goAssets.map((a) => a.symbol).join(",");
+      alertBox.className = "go-alert-banner show";
+      alertBox.textContent = `★ SINAL LIBERADO NO MOMENTO: ${names}`;
+
+      if (key && key !== state.lastGoSymbolsKey) {
+        state.lastGoSymbolsKey = key;
+        playGoBeep();
       }
     }
 
@@ -502,6 +646,7 @@
       const btcTicker = bySymbol.get("BTCUSDT") || bySymbol.get("BTCBRL");
       if (btcTicker) {
         state.btc24h = parseFloat(btcTicker.priceChangePercent) || 0;
+        state.btcDropping = state.btc24h <= -1.2;
       }
 
       return CORE_10_BASES.map((base, index) => {
@@ -511,6 +656,7 @@
         if (brlTicker && parseFloat(brlTicker.lastPrice) > 0) {
           return {
             rankOrder: index,
+            base,
             symbol: `${base}/BRL`,
             binanceSymbol: brlTicker.symbol,
             quoteVolBrl: parseFloat(brlTicker.quoteVolume) || 0,
@@ -527,6 +673,7 @@
 
         return {
           rankOrder: index,
+          base,
           symbol: `${base}/BRL`,
           binanceSymbol: usdtTicker ? usdtTicker.symbol : `${base}USDT`,
           quoteVolBrl: quoteVolUsdt * state.usdtBrlRate,
@@ -542,6 +689,7 @@
     async function enrichAssetContext(item) {
       let volumeRatio = 1.0;
       let closedCandleGreen = false;
+      let heavyUpperWick = false;
       let overextended15m = false;
       let h1Green = false;
 
@@ -557,9 +705,18 @@
             const closed = klines15m[klines15m.length - 2];
             const closedVol = parseFloat(closed[5]);
             const openPrice = parseFloat(closed[1]);
+            const highPrice = parseFloat(closed[2]);
+            const lowPrice = parseFloat(closed[3]);
             const closePrice = parseFloat(closed[4]);
-            if (openPrice > 0) {
+
+            if (openPrice > 0 && closePrice > 0) {
               closedCandleGreen = closePrice > openPrice;
+              const body = Math.abs(closePrice - openPrice);
+              const upperWick = Math.max(0, highPrice - Math.max(openPrice, closePrice));
+              const totalRange = Math.max(0.0000001, highPrice - lowPrice);
+              if (upperWick > body * 1.8 && upperWick / totalRange > 0.45) {
+                heavyUpperWick = true;
+              }
             }
 
             const prevVols = klines15m.slice(0, -2).map((k) => parseFloat(k[5]));
@@ -568,7 +725,6 @@
               volumeRatio = closedVol / avgVol;
             }
 
-            // Verifica se o preço atual está esticado mais de +2,5% acima da média de fechamento das últimas 20 velas de 15m
             const closes = klines15m.slice(0, -1).map((k) => parseFloat(k[4])).filter((v) => v > 0);
             if (closes.length > 0 && closePrice > 0) {
               const sma20 = closes.reduce((sum, c) => sum + c, 0) / closes.length;
@@ -593,6 +749,8 @@
       const vol24hPct =
         item.lowBrl > 0 ? ((item.highBrl - item.lowBrl) / item.lowBrl) * 100 : Math.abs(item.change24h);
 
+      const altPenaltyBtc = item.base !== "BTC" && state.btcDropping ? 14 : 0;
+
       let trend = "Baixa / Lado";
       if (item.change24h >= 0.8 && closedCandleGreen && h1Green) {
         trend = "Alta (15m + 1h)";
@@ -601,24 +759,35 @@
       }
 
       const rawScore =
-        Math.min(45, volumeRatio * 24) +
+        Math.min(42, volumeRatio * 23) +
         (item.change24h > 0 ? 14 : 0) +
         (closedCandleGreen ? 18 : -8) +
         (h1Green ? 12 : -5) +
         (vol24hPct >= 1.0 ? 9 : 0) -
-        (overextended15m ? 14 : 0);
+        (overextended15m ? 14 : 0) -
+        (heavyUpperWick ? 10 : 0) -
+        altPenaltyBtc;
 
       const score = Math.max(15, Math.min(98, Math.round(rawScore)));
 
       let status = "WAIT";
-      let note = `Exige ${CONFIG.minScore}+, vela 15m verde e sem esticamento`;
+      let note = `Exige ${CONFIG.minScore}+, vela 15m limpa e sem esticamento`;
 
-      if (state.tradesUsed >= CONFIG.maxTrades) {
+      if (state.stopsUsed >= CONFIG.maxStopsPerDay) {
+        status = "STOP";
+        note = "Limite diário de stops atingido — operação pausada";
+      } else if (state.tradesUsed >= CONFIG.maxTrades) {
         status = "STOP";
         note = "Limite diário de trades atingido";
+      } else if (item.base !== "BTC" && state.btcDropping) {
+        status = "WAIT";
+        note = "BTC em queda — cautela em altcoins";
       } else if (overextended15m) {
         status = "WAIT";
         note = "Preço esticado vs média 15m — aguardar recuo";
+      } else if (heavyUpperWick) {
+        status = "WAIT";
+        note = "Rejeição no pavio superior da vela 15m";
       } else if (score >= CONFIG.minScore && volumeRatio >= 1.5 && closedCandleGreen && h1Green) {
         status = "GO";
         note = "Volume forte, 15m e 1h alinhados e sem esticamento";
@@ -642,6 +811,7 @@
       const statusPriority = { GO: 0, WAIT: 1, STOP: 2 };
       const filtered = state.assets.filter((item) => {
         if (state.filter === "ACTIVE") return item.status !== "STOP";
+        if (state.filter === "GO") return item.status === "GO";
         if (state.filter === "STOP") return item.status === "STOP";
         return true;
       });
@@ -661,6 +831,7 @@
       const container = document.getElementById("cardsList");
       const list = getOrderedFilteredAssets();
       const splitNet = calcSplitNetTradeValues();
+      const detailHiddenClass = state.compactView ? "compact-hidden" : "";
 
       if (!list.length) {
         container.innerHTML = `<div class="asset-card"><p class="bottom-note">Nenhum ativo encontrado neste filtro.</p></div>`;
@@ -682,7 +853,7 @@
               <div class="card-header">
                 <div>
                   <div class="symbol-name">${a.symbol}</div>
-                  <div class="symbol-sub">${a.sourceType} • Vol 24h: ${formatBRL(a.quoteVolBrl)}</div>
+                  <div class="symbol-sub">${a.sourceType} • Mão: ${formatBRL(splitNet.positionBrl)} • Vol 24h: ${formatBRL(a.quoteVolBrl)}</div>
                 </div>
                 <div class="score-wrap">
                   <span class="score-tag">Score</span>
@@ -691,19 +862,19 @@
               </div>
 
               <div class="metric-rows">
-                <div class="m-row">
+                <div class="m-row ${detailHiddenClass}">
                   <span class="m-label">Preço</span>
                   <span class="m-val">${formatBRL(a.priceBrl)}</span>
                 </div>
-                <div class="m-row">
+                <div class="m-row ${detailHiddenClass}">
                   <span class="m-label">Volume (vela fechada)</span>
                   <span class="m-val ${volOk ? "c-green" : "c-red"}">${formatDec(a.volumeRatio, 2)}x ${volOk ? "✓" : "✕"}</span>
                 </div>
-                <div class="m-row">
+                <div class="m-row ${detailHiddenClass}">
                   <span class="m-label">Volatilidade 24h</span>
                   <span class="m-val">${formatDec(a.vol24hPct, 2)}%</span>
                 </div>
-                <div class="m-row">
+                <div class="m-row ${detailHiddenClass}">
                   <span class="m-label">Tendência</span>
                   <span class="m-val c-purple">${a.trend}</span>
                 </div>
@@ -713,15 +884,15 @@
                 </div>
                 <div class="m-row">
                   <span class="m-label strong-lbl">STOP (${formatDec(CONFIG.stopPct * 100)}%)</span>
-                  <span class="m-val c-red">${formatBRL(stopPrice)} (-${formatBRL(CONFIG.riskPerTrade)})</span>
+                  <span class="m-val c-red">${formatBRL(stopPrice)} (-${formatBRL(splitNet.actualStopLossBrl)})</span>
                 </div>
-                <div class="m-row">
+                <div class="m-row ${detailHiddenClass}">
                   <span class="m-label strong-lbl">VENDE 50% (+${formatDec(CONFIG.halfTargetPct * 100)}%)</span>
                   <span class="m-val c-blue">${formatBRL(halfPrice)} (Líq +${formatBRL(splitNet.netLeg1Brl)})</span>
                 </div>
                 <div class="m-row">
                   <span class="m-label strong-lbl">ALVO 50% (+${formatDec(CONFIG.finalTargetPct * 100)}%)</span>
-                  <span class="m-val c-green">${formatBRL(finalPrice)} (Líq +${formatBRL(splitNet.netLeg2Brl)} | Total +${formatBRL(splitNet.netTotalBrl)})</span>
+                  <span class="m-val c-green">${formatBRL(finalPrice)} (Total Líq +${formatBRL(splitNet.netTotalBrl)})</span>
                 </div>
               </div>
 
@@ -748,63 +919,100 @@
         const enriched = await Promise.all(core10.map(enrichAssetContext));
 
         state.assets = enriched;
+        state.lastValidTime = getBrazilTime(true);
         document.getElementById("metaSub").textContent =
-          `Auto 30s • Binance • 15m + 1h • USDT/BRL ${formatBRL(state.usdtBrlRate)}`;
+          `Auto 30s • Último dado ${state.lastValidTime} • USDT/BRL ${formatBRL(state.usdtBrlRate)}`;
       } catch (err) {
         document.getElementById("metaSub").textContent =
-          "Falha temporária na API da Binance. Tentará novamente em 30s.";
+          `Falha temporária na API • Último dado válido: ${state.lastValidTime}`;
       } finally {
         updateBanner();
         renderCards();
+        updateGoAlert();
       }
     }
 
     function syncControlLabels() {
-      document.getElementById("capitalVal").textContent = formatBRL(CONFIG.capital);
-      document.getElementById("riskVal").textContent = formatBRL(CONFIG.riskPerTrade);
+      document.getElementById("capitalInput").value = state.capital;
+      document.getElementById("riskInput").value = state.riskPerTrade;
       document.getElementById("tradeCounter").textContent = `${state.tradesUsed}/${CONFIG.maxTrades}`;
+      document.getElementById("stopCounter").textContent = `${state.stopsUsed}/${CONFIG.maxStopsPerDay}`;
 
       const feeBtn = document.getElementById("bnbFeeBtn");
-      if (state.useBnbFee) {
-        feeBtn.textContent = "Taxa: 0,075% (BNB ON)";
-        feeBtn.classList.add("active");
-      } else {
-        feeBtn.textContent = "Taxa: 0,10% (BNB OFF)";
-        feeBtn.classList.remove("active");
-      }
+      feeBtn.textContent = state.useBnbFee ? "Taxa: 0,075% (BNB)" : "Taxa: 0,10%";
+      feeBtn.classList.toggle("active", state.useBnbFee);
 
       const sortBtn = document.getElementById("sortBtn");
-      if (state.sortByScore) {
-        sortBtn.textContent = "Ordem: Score";
-        sortBtn.classList.add("active");
-      } else {
-        sortBtn.textContent = "Ordem: Lista";
-        sortBtn.classList.remove("active");
-      }
+      sortBtn.textContent = state.sortByScore ? "Ordem: Score" : "Ordem: Lista";
+      sortBtn.classList.toggle("active", state.sortByScore);
+
+      const compactBtn = document.getElementById("compactBtn");
+      compactBtn.textContent = state.compactView ? "Visão: Compacta" : "Visão: Completa";
+      compactBtn.classList.toggle("active", state.compactView);
+
+      const soundBtn = document.getElementById("soundBtn");
+      soundBtn.textContent = state.soundEnabled ? "Som: ON" : "Som: OFF";
+      soundBtn.classList.toggle("active", state.soundEnabled);
     }
 
     syncControlLabels();
+
+    document.getElementById("capitalInput").addEventListener("change", (e) => {
+      const val = parseFloat(e.target.value);
+      if (Number.isFinite(val) && val > 0) {
+        state.capital = val;
+        saveState();
+        renderCards();
+      } else {
+        e.target.value = state.capital;
+      }
+    });
+
+    document.getElementById("riskInput").addEventListener("change", (e) => {
+      const val = parseFloat(e.target.value);
+      if (Number.isFinite(val) && val > 0) {
+        state.riskPerTrade = val;
+        saveState();
+        renderCards();
+      } else {
+        e.target.value = state.riskPerTrade;
+      }
+    });
 
     document.getElementById("refreshBtn").addEventListener("click", loadPanel);
 
     document.getElementById("bnbFeeBtn").addEventListener("click", () => {
       state.useBnbFee = !state.useBnbFee;
-      savePrefs();
+      saveState();
       syncControlLabels();
       renderCards();
     });
 
     document.getElementById("sortBtn").addEventListener("click", () => {
       state.sortByScore = !state.sortByScore;
-      savePrefs();
+      saveState();
       syncControlLabels();
       renderCards();
+    });
+
+    document.getElementById("compactBtn").addEventListener("click", () => {
+      state.compactView = !state.compactView;
+      saveState();
+      syncControlLabels();
+      renderCards();
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      syncControlLabels();
+      if (state.soundEnabled) playGoBeep();
     });
 
     document.getElementById("plusTrade").addEventListener("click", () => {
       if (state.tradesUsed < CONFIG.maxTrades) {
         state.tradesUsed += 1;
-        savePrefs();
+        saveState();
         syncControlLabels();
         loadPanel();
       }
@@ -813,7 +1021,25 @@
     document.getElementById("minusTrade").addEventListener("click", () => {
       if (state.tradesUsed > 0) {
         state.tradesUsed -= 1;
-        savePrefs();
+        saveState();
+        syncControlLabels();
+        loadPanel();
+      }
+    });
+
+    document.getElementById("plusStop").addEventListener("click", () => {
+      if (state.stopsUsed < CONFIG.maxStopsPerDay) {
+        state.stopsUsed += 1;
+        saveState();
+        syncControlLabels();
+        loadPanel();
+      }
+    });
+
+    document.getElementById("minusStop").addEventListener("click", () => {
+      if (state.stopsUsed > 0) {
+        state.stopsUsed -= 1;
+        saveState();
         syncControlLabels();
         loadPanel();
       }
@@ -840,4 +1066,4 @@
     loadPanel();
   </script>
 </body>
-</html>e
+</html>
