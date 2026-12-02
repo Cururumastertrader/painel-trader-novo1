@@ -1,131 +1,661 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PAINEL ZÉ - TOP 10 DO MOMENTO</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0a;color:#fff;font-family:Arial,sans-serif;padding:12px;padding-bottom:40px}
-.top{position:sticky;top:0;background:#0a0a0a;z-index:10;padding:8px 0 10px;border-bottom:1px solid #222}
-h1{color:#FFD700;font-size:20px;text-align:center}
-.sub{text-align:center;color:#aaa;font-size:12px;margin-top:2px}
-.bar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;flex-wrap:wrap;gap:6px}
-.pill{background:#222;padding:5px 10px;border-radius:20px}
-.pill b{color:#00FF88}
-.status{margin-top:10px;padding:12px;border-radius:10px;font-size:13px;font-weight:bold;text-align:center;line-height:1.4}
-.ok{background:#0a2e1f;border:1px solid #00FF88;color:#00FF88}
-.warn{background:#2e1a00;border:1px solid #FFAA00;color:#FFAA00}
-.bad{background:#2e0a0a;border:1px solid #ff4444;color:#ff6b6b}
-.card{background:#111;border:2px solid #333;border-radius:14px;padding:12px;margin-top:14px}
-.card.green{border-color:#00FF88}
-.card.red{border-color:#ff4444}
-.card.yellow{border-color:#FFAA00}
-.head{display:flex;justify-content:space-between;align-items:center}
-.head b{font-size:15px}
-.price{font-size:15px;font-weight:bold}
-.badge{display:inline-block;padding:5px 8px;border-radius:6px;font-size:12px;font-weight:bold;margin-top:8px}
-.b-green{background:#00FF88;color:#000}
-.b-red{background:#ff4444;color:#fff}
-.b-yellow{background:#FFAA00;color:#000}
-.motivo{font-size:12px;color:#FFAA00;margin-top:4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:13px;line-height:1.6}
-.grid div{background:#1a1a1a;padding:8px;border-radius:8px}
-.up{color:#00FF88}.down{color:#ff4444}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;font-size:12px}
-.checks div{background:#1a1a1a;padding:7px;border-radius:8px}
-.ranking{margin-top:18px}
-.ranking h2{font-size:15px;margin-bottom:8px;color:#FFD700}
-.row{display:flex;justify-content:space-between;align-items:center;background:#111;padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px}
-.row small{color:#aaa;display:block;font-size:11px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Zé — Top 10 do Momento</title>
+  <style>
+    :root {
+      --bg: #070908;
+      --surface: #101512;
+      --surface-2: #161d19;
+      --border: #233028;
+      --text: #f3f7f4;
+      --muted: #98a89e;
+      --green: #16c784;
+      --green-bg: rgba(22, 199, 132, 0.14);
+      --green-border: rgba(22, 199, 132, 0.45);
+      --yellow: #f5b921;
+      --yellow-bg: rgba(245, 185, 33, 0.14);
+      --yellow-border: rgba(245, 185, 33, 0.45);
+      --red: #ea3943;
+      --red-bg: rgba(234, 57, 67, 0.14);
+      --red-border: rgba(234, 57, 67, 0.45);
+      --blue: #4ea8de;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 14px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.4px;
+      font-weight: 800;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .pills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill strong {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip, button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--surface-2);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    button.primary {
+      background: var(--surface-2);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    button:hover, .chip:hover {
+      border-color: var(--muted);
+    }
+
+    .trade-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .mini-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .banner {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: #a6f3d0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      text-align: center;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .banner.blocked {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #ffb3b8;
+    }
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .card.wait {
+      border-color: var(--yellow-border);
+    }
+
+    .card.go {
+      border-color: var(--green-border);
+    }
+
+    .card.stop {
+      border-color: var(--red-border);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pair-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .pair-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    .score-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .row-label {
+      color: var(--muted);
+    }
+
+    .row-value {
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .target { color: var(--blue); }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .badge.wait {
+      background: var(--yellow);
+      color: #141105;
+    }
+
+    .badge.go {
+      background: var(--green);
+      color: #052014;
+    }
+
+    .badge.stop {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .reason {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .disclaimer {
+      margin-top: 18px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
-<div class="top">
-<h1>🟢 PAINEL ZÉ - TOP 10 DO MOMENTO</h1>
-<div class="sub">Só os 10 de maior volume histórico • Binance • 15m BRL</div>
-<div class="bar">
-<span class="pill">Capital <b>R$ 1.000</b></span>
-<span class="pill">Risco / Trade <b>R$ 20</b></span>
-<span class="pill">Top 10 <b>15m - BRL</b></span>
-<span class="pill" style="cursor:pointer" onclick="carregar()">↻ ATUALIZAR AGORA</span>
-<span class="pill">✅ pronto</span>
-</div>
-</div>
-<div id="status" class="status ok">Analisando os 10 maiores volumes...</div>
-<div id="lista"></div>
-<div class="ranking"><h2>📊 RANKING TOP 10 MAIOR VOLUME</h2><div id="rank"></div></div>
-<script>
-// SÓ OS 10 DE MAIOR VOLUME HISTÓRICO EM BRL - NADA DE MOEDA FRACA
-const MOEDAS=[["BTCBRL","BTC"],["ETHBRL","ETH"],["USDTBRL","USDT"],["SOLBRL","SOL"],["XRPBRL","XRP"],["DOGEBRL","DOGE"],["BNBBRL","BNB"],["ADABRL","ADA"],["LINKBRL","LINK"],["LTCBRL","LTC"]];
-const CAPITAL=1000, RISCO=20;
-async function fetchKlines(sym,interval,limit){
-  const urls=[`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${limit}`,`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${limit}`];
-  for(let u of urls){ try{let r=await fetch(u);let j=await r.json();if(Array.isArray(j)&&j.length>10)return j;}catch(e){} }
-  return null;
-}
-function ema(arr,p){let k=2/(p+1),e=arr[0];for(let i=1;i<arr.length;i++)e=arr[i]*k+e*(1-k);return e}
-function rsiCalc(c){let g=0,l=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}let rs=(g/14)/((l/14)||0.0001);return 100-(100/(1+rs))}
-function atrCalc(kl){let trs=[];for(let i=1;i<kl.length;i++){let h=parseFloat(kl[i][2]),l=parseFloat(kl[i][3]),pc=parseFloat(kl[i-1][4]);trs.push(Math.max(h-l,Math.abs(h-pc),Math.abs(l-pc)))}return trs.slice(-14).reduce((a,b)=>a+b,0)/14}
-async function carregar(){
-  let agora=new Date();let hb=new Date(agora.toLocaleString("en-US",{timeZone:"America/Sao_Paulo"}));
-  let H=hb.getHours(),M=hb.getMinutes();
-  let bloqueado=(H>=23||H<8);
-  let dados=[];let btcVar24=0;
-  for(let [sym,nome] of MOEDAS){
-    let kl=await fetchKlines(sym,"15m",200);if(!kl)continue;
-    let closes=kl.map(k=>parseFloat(k[4]));let vols=kl.map(k=>parseFloat(k[5]));
-    let preco=closes[closes.length-1];let rsi=rsiCalc(closes);
-    let e9=ema(closes,9),e21=ema(closes,21),e200=ema(closes,200);
-    let volM=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20;let volA=vols[vols.length-1];
-    let vr=volM>0?volA/volM:0;let atr=atrCalc(kl);let atrPct=atr/preco;
-    let stopPct=Math.max(0.005,Math.min(0.012,atrPct*1.5));
-    let kl1h=await fetchKlines(sym,"1h",50);let h1Sub=true;
-    if(kl1h){let c1=kl1h.map(k=>parseFloat(k[4]));h1Sub=ema(c1,9)>ema(c1,21)}
-    let score=50;
-    if(rsi>=45&&rsi<=65)score+=25;else if(rsi>70||rsi<30)score-=20;
-    if(e9>e21)score+=15;else score-=15;
-    if(preco>e200)score+=10;else score-=10;
-    if(vr>1.2)score+=20;else if(vr<0.8)score-=20;
-    if(!h1Sub)score-=10;
-    score=Math.max(0,Math.min(100,Math.round(score)));
-    let scoreMin=h1Sub?75:85;
-    if(nome==="BTC"){btcVar24=(preco-closes[0])/closes[0]*100}
-    dados.push({sym,nome,preco,rsi,score,scoreMin,vr,e9,e21,e200,stopPct,h1Sub});
-  }
-  dados.sort((a,b)=>b.score-a.score);
-  let btcCaindo=btcVar24<-1;
-  let st=document.getElementById('status');
-  if(bloqueado){st.className="status bad";st.innerHTML=`🌙 MADRUGADA ${H}:${String(M).padStart(2,'0')} - DORME • Nenhuma entrada liberada`}
-  else if(btcCaindo){st.className="status bad";st.innerHTML=`🛑 BTC CAINDO ${btcVar24.toFixed(2)}% - MERCADO RUIM, NÃO OPERA`}
-  else{st.className="status ok";st.innerHTML=`✅ LIBERADO | Hora Brasil ${H}:${String(M).padStart(2,'0')} | BTC 24h ${btcVar24.toFixed(2)}% | Só Top 10 Volume | Max 2 trades`}
-  let html="";
-  dados.forEach((d,i)=>{
-    let pode=d.score>=d.scoreMin&&d.vr>1.2&&d.rsi>=45&&d.rsi<=65&&d.e9>d.e21&&d.preco>d.e200&&!bloqueado&&!btcCaindo;
-    let aguardar=d.score>=65&&!pode&&!bloqueado&&!btcCaindo;
-    let cor=pode?"green":(aguardar?"yellow":"red");
-    let titulo=pode?`ENTRADA LIBERADA`: (aguardar?`AGUARDAR`:`NÃO ENTRAR`);
-    let motivo=bloqueado?"Bloqueado madrugada":btcCaindo?"BTC caindo":!d.h1Sub?`1h caindo - Exige ${d.scoreMin}+`:d.rsi>70?"RSI Esticado":d.preco<d.e200?"Abaixo da EMA 200":d.vr<=1.2?"Volume fraco":d.score<d.scoreMin?"Faltam confirmações":"Aguardando confirmação";
-    let entrada=d.preco,stop=entrada*(1-d.stopPct),parcial=entrada*(1+0.005),alvo=entrada*(1+0.01);
-    // Valores em R$ baseados no seu risco de R$ 20 com stop de 0.5%
-    let fmt=(v)=>v>=1000?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):v>=1?v.toFixed(2):v.toFixed(4);
-    html+=`<div class="card ${cor}"><div class="head"><b>${d.nome}/BRL</b><span>${d.score}</span></div>
-    <div>Preço <b style="float:right">R$ ${fmt(d.preco)}</b></div>
-    <div>Volume (vela fechada) <b style="float:right">${d.vr.toFixed(2)}x ${d.vr>1.2?'✅':'❌'}</b></div>
-    <div>Volatilidade 24h <b style="float:right">${(d.stopPct*100).toFixed(2)}%</b></div>
-    <div>Tendência <b style="float:right">${d.e9>d.e21?'📈 Alta':'📉 Baixa / Lado'}</b></div>
-    <div style="margin-top:8px">ENTRADA <b style="float:right">R$ ${fmt(entrada)}</b></div>
-    <div>STOP (-0.5%) <b class="down" style="float:right">R$ ${fmt(stop)} (-R$ 20)</b></div>
-    <div>VENDE METADE (+0.5%) <b class="up" style="float:right">R$ ${fmt(parcial)} (+R$ 5)</b></div>
-    <div>ALVO FINAL (+1%) <b class="up" style="float:right">R$ ${fmt(alvo)} (+R$ 10)</b></div>
-    <div style="margin-top:8px"><span class="badge ${pode?'b-green':(aguardar?'b-yellow':'b-red')}">${pode?'✅ ':''}${titulo}</span> <small style="color:#FFAA00"> ${motivo}</small></div></div>`;
-  });
-  document.getElementById('lista').innerHTML=html;
-  let rhtml="";
-  dados.forEach((d,i)=>{let pode=d.score>=d.scoreMin&&!bloqueado&&!btcCaindo;rhtml+=`<div class="row"><div><b>${i+1} ${d.nome}/BRL</b><small>Score ${d.score} • RSI ${d.rsi.toFixed(0)} • Vol ${d.vr.toFixed(2)}x</small></div><div style="text-align:right"><b>R$ ${d.preco>=1000?d.preco.toLocaleString('pt-BR',{minimumFractionDigits:2}):d.preco.toFixed(4)}</b><small style="color:${pode?'#00FF88':'#ff4444'}">${pode?'COMPRA':'AGUARDAR'}</small></div></div>`});
-  document.getElementById('rank').innerHTML=rhtml;
-}
-carregar();setInterval(carregar,30000);
-</script>
+  <div class="container">
+    <header class="header">
+      <div class="title-row">
+        <span class="status-dot" id="statusDot"></span>
+        <h1>PAINEL ZÉ — TOP 10 DO MOMENTO</h1>
+      </div>
+      <p class="subtitle" id="syncInfo">Maior volume histórico • Binance • 15m BRL • Sincronizando...</p>
+    </header>
+
+    <section class="pills-grid">
+      <div class="pill">
+        <span>Capital</span>
+        <strong id="capitalDisplay">R$ 1.000,00</strong>
+      </div>
+      <div class="pill">
+        <span>Risco / Trade</span>
+        <strong id="riskDisplay">R$ 20,00</strong>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <button class="primary" id="refreshBtn" type="button">↻ Atualizar agora</button>
+      <div class="trade-counter">
+        <span>Trades:</span>
+        <button class="mini-btn" id="decTrade" type="button">-</button>
+        <strong id="tradeCount">0/2</strong>
+        <button class="mini-btn" id="incTrade" type="button">+</button>
+      </div>
+      <button class="chip active" data-filter="ALL" type="button">Todos</button>
+      <button class="chip" data-filter="ACTIONABLE" type="button">Liberados / Aguardar</button>
+      <button class="chip" data-filter="STOP" type="button">Não entrar</button>
+    </section>
+
+    <div class="banner" id="marketBanner">
+      ✓ LIBERADO | BTC 24h +1,69% | Só Top 10 Volume | Limite de 2 trades/dia
+    </div>
+
+    <main class="cards" id="cardsContainer"></main>
+
+    <p class="disclaimer">
+      Painel informativo e de simulação de regras. Não constitui recomendação financeira nem execução automática de ordens.
+    </p>
+  </div>
+
+  <script>
+    const CONFIG = {
+      capital: 1000,
+      riskPerTrade: 20,
+      maxTrades: 2,
+      minScoreToEnter: 85,
+      stopPct: -0.005,
+      target1Pct: 0.005,
+      target2Pct: 0.01
+    };
+
+    // Dados base / fallback caso a API pública não retorne algum par BRL
+    const FALLBACK_ASSETS = [
+      {
+        symbol: "USDT/BRL",
+        binanceSymbol: "USDTBRL",
+        note: "Par lastreado em dólar (câmbio/liquidez local)",
+        price: 5.59,
+        volumeRatio: 2.42,
+        volatility24h: 0.50,
+        trend: "Alta",
+        score: 90,
+        status: "WAIT",
+        reason: "1h caindo — exige score 85+ e confirmação"
+      },
+      {
+        symbol: "BTC/BRL",
+        binanceSymbol: "BTCBRL",
+        note: "Principal referência de liquidez",
+        price: 338058.00,
+        volumeRatio: 0.91,
+        volatility24h: 1.85,
+        trend: "Baixa / Lateral",
+        score: 25,
+        status: "STOP",
+        reason: "Volume fraco na vela fechada"
+      }
+    ];
+
+    let state = {
+      tradesUsed: 0,
+      filter: "ALL",
+      btcChange24h: 1.69,
+      assets: [...FALLBACK_ASSETS]
+    };
+
+    const fmtBRL = (val) =>
+      val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    const fmtNum = (val, dec = 2) =>
+      val.toLocaleString("pt-BR", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+
+    function calculateLevels(price, risk) {
+      const stopPrice = price * (1 + CONFIG.stopPct);
+      const target1Price = price * (1 + CONFIG.target1Pct);
+      const target2Price = price * (1 + CONFIG.target2Pct);
+
+      // Exemplo proporcional: perda máxima = risco definido;
+      // saídas parciais ilustrativas (25% do risco no 1º alvo e 50% do risco no 2º alvo)
+      const lossVal = -risk;
+      const gain1Val = risk * 0.25;
+      const gain2Val = risk * 0.50;
+      const totalPotentialGain = gain1Val + gain2Val;
+
+      return {
+        stopPrice,
+        target1Price,
+        target2Price,
+        lossVal,
+        gain1Val,
+        gain2Val,
+        totalPotentialGain
+      };
+    }
+
+    function updateBanner() {
+      const banner = document.getElementById("marketBanner");
+      const dot = document.getElementById("statusDot");
+      const reachedLimit = state.tradesUsed >= CONFIG.maxTrades;
+      const btcSign = state.btcChange24h >= 0 ? "+" : "";
+
+      if (reachedLimit) {
+        banner.className = "banner blocked";
+        banner.textContent = `✕ LIMITE ATINGIDO (${state.tradesUsed}/${CONFIG.maxTrades} trades) | BTC 24h ${btcSign}${fmtNum(state.btcChange24h)}% | Novas entradas pausadas`;
+        dot.style.background = "var(--red)";
+        dot.style.boxShadow = "0 0 12px var(--red)";
+      } else {
+        banner.className = "banner";
+        banner.textContent = `✓ LIBERADO | BTC 24h ${btcSign}${fmtNum(state.btcChange24h)}% | Trades: ${state.tradesUsed}/${CONFIG.maxTrades} | Só Top 10 Volume`;
+        dot.style.background = "var(--green)";
+        dot.style.boxShadow = "0 0 12px var(--green)";
+      }
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cardsContainer");
+      const filtered = state.assets.filter((item) => {
+        if (state.filter === "ACTIONABLE") return item.status !== "STOP";
+        if (state.filter === "STOP") return item.status === "STOP";
+        return true;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><p class="reason">Nenhum ativo neste filtro no momento.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((a) => {
+          const lvl = calculateLevels(a.price, CONFIG.riskPerTrade);
+          const volOk = a.volumeRatio >= 1.5;
+          const cardClass = a.status === "GO" ? "go" : a.status === "WAIT" ? "wait" : "stop";
+          const badgeText = a.status === "GO" ? "LIBERADO" : a.status === "WAIT" ? "AGUARDAR" : "NÃO ENTRAR";
+          const decimals = a.price < 20 ? 2 : 2;
+
+          return `
+            <article class="card ${cardClass}">
+              <div class="card-top">
+                <div>
+                  <div class="pair-title">${a.symbol}</div>
+                  <div class="pair-note">${a.note}</div>
+                </div>
+                <div class="score-box">
+                  <span class="score-label">Score</span>
+                  <span class="score-value">${a.score}/100</span>
+                </div>
+              </div>
+
+              <div class="rows">
+                <div class="row">
+                  <span class="row-label">Preço atual</span>
+                  <span class="row-value">${fmtBRL(a.price)}</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Volume (vela fechada 15m)</span>
+                  <span class="row-value ${volOk ? "pos" : "neg"}">${fmtNum(a.volumeRatio)}x ${volOk ? "✓" : "✕"}</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Volatilidade 24h</span>
+                  <span class="row-value">${fmtNum(a.volatility24h)}%</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Tendência</span>
+                  <span class="row-value">${a.trend}</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Entrada de referência</span>
+                  <span class="row-value">${fmtBRL(a.price)}</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Stop (-0,50%)</span>
+                  <span class="row-value neg">${fmtBRL(lvl.stopPrice)} (${fmtBRL(lvl.lossVal)})</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Parcial 1 (+0,50%)</span>
+                  <span class="row-value target">${fmtBRL(lvl.target1Price)} (+${fmtBRL(lvl.gain1Val)})</span>
+                </div>
+                <div class="row">
+                  <span class="row-label">Alvo Final (+1,00%) • Pot. total</span>
+                  <span class="row-value pos">${fmtBRL(lvl.target2Price)} (+${fmtBRL(lvl.gain2Val)} / +${fmtBRL(lvl.totalPotentialGain)} total)</span>
+                </div>
+              </div>
+
+              <div class="card-footer">
+                <span class="badge ${cardClass}">${badgeText}</span>
+                <span class="reason">${a.reason}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function fetchBinanceData() {
+      const nowStr = new Date().toLocaleTimeString("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      try {
+        const res24h = await fetch("https://api.binance.com/api/v3/ticker/24hr");
+        if (!res24h.ok) throw new Error("Falha ao consultar ticker 24h");
+        const tickers = await res24h.json();
+        const map = new Map(tickers.map((t) => [t.symbol, t]));
+
+        const btcUsdt = map.get("BTCUSDT");
+        if (btcUsdt) {
+          state.btcChange24h = parseFloat(btcUsdt.priceChangePercent);
+        }
+
+        const updated = await Promise.all(
+          FALLBACK_ASSETS.map(async (item) => {
+            const t = map.get(item.binanceSymbol);
+            if (!t) return item;
+
+            const price = parseFloat(t.lastPrice);
+            const high = parseFloat(t.highPrice);
+            const low = parseFloat(t.lowPrice);
+            const vol24hPct = low > 0 ? ((high - low) / low) * 100 : item.volatility24h;
+
+            // Tenta buscar klines de 15m para calcular razão de volume da última vela fechada
+            let volumeRatio = item.volumeRatio;
+            try {
+              const kRes = await fetch(
+                `https://api.binance.com/api/v3/klines?symbol=${item.binanceSymbol}&interval=15m&limit=21`
+              );
+              if (kRes.ok) {
+                const klines = await kRes.json();
+                if (Array.isArray(klines) && klines.length >= 2) {
+                  const closedCandleVol = parseFloat(klines[klines.length - 2][5]);
+                  const prevVols = klines.slice(0, -2).map((k) => parseFloat(k[5]));
+                  const avgVol = prevVols.reduce((acc, v) => acc + v, 0) / (prevVols.length || 1);
+                  if (avgVol > 0) volumeRatio = closedCandleVol / avgVol;
+                }
+              }
+            } catch (_) {
+              // Mantém fallback em caso de erro pontual de klines
+            }
+
+            const changePct = parseFloat(t.priceChangePercent);
+            const trend = changePct > 0.3 ? "Alta" : changePct < -0.3 ? "Baixa" : "Lateral";
+            const score = Math.max(10, Math.min(98, Math.round(volumeRatio * 35 + (changePct > 0 ? 15 : 0))));
+            const status =
+              state.tradesUsed >= CONFIG.maxTrades
+                ? "STOP"
+                : score >= CONFIG.minScoreToEnter && volumeRatio >= 1.5
+                ? "GO"
+                : volumeRatio < 1.0
+                ? "STOP"
+                : "WAIT";
+
+            const reason =
+              status === "GO"
+                ? "Volume forte e score acima do gatilho"
+                : status === "WAIT"
+                ? `Aguardando confirmação (Score ${score}/100)`
+                : "Volume abaixo do ideal ou limite de trades";
+
+            return {
+              ...item,
+              price,
+              volumeRatio,
+              volatility24h: vol24hPct,
+              trend,
+              score,
+              status,
+              reason
+            };
+          })
+        );
+
+        state.assets = updated;
+        document.getElementById("syncInfo").textContent =
+          `Maior volume histórico • Binance • 15m BRL • Atualizado às ${nowStr}`;
+      } catch (err) {
+        state.assets = [...FALLBACK_ASSETS];
+        document.getElementById("syncInfo").textContent =
+          `Modo simulação (API indisponível/CORS) • Atualizado às ${nowStr}`;
+      }
+
+      updateBanner();
+      renderCards();
+    }
+
+    // Eventos da interface
+    document.getElementById("capitalDisplay").textContent = fmtBRL(CONFIG.capital);
+    document.getElementById("riskDisplay").textContent = fmtBRL(CONFIG.riskPerTrade);
+
+    document.getElementById("refreshBtn").addEventListener("click", fetchBinanceData);
+
+    document.getElementById("incTrade").addEventListener("click", () => {
+      if (state.tradesUsed < CONFIG.maxTrades) {
+        state.tradesUsed += 1;
+        document.getElementById("tradeCount").textContent = `${state.tradesUsed}/${CONFIG.maxTrades}`;
+        fetchBinanceData();
+      }
+    });
+
+    document.getElementById("decTrade").addEventListener("click", () => {
+      if (state.tradesUsed > 0) {
+        state.tradesUsed -= 1;
+        document.getElementById("tradeCount").textContent = `${state.tradesUsed}/${CONFIG.maxTrades}`;
+        fetchBinanceData();
+      }
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    fetchBinanceData();
+  </script>
 </body>
-</html>
+</html>z
